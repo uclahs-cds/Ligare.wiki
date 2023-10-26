@@ -16,4 +16,4 @@ Once these changes are made (and an associated PR is merged into `main`), create
 
 Existing packages can be found on @aholmes's [PyPI profile](https://pypi.org/user/aholmes/); the packages are prefixed with `BL-Python`. Once a package is published, you will find the new version in whichever project was published.
 
-Please contact @aholmes with any access issues or requests to the PyPI packages.
+Please contact [@aholmes](https://github.com/aholmes) with any access issues or requests to the PyPI packages.
