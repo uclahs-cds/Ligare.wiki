@@ -2,10 +2,12 @@ The BL_Python repository contains a [workflow](https://github.com/uclahs-cds/BL_
 
 To trigger the release of a new package, first:
 
+- Update the root version in [src/__init__.py](https://github.com/uclahs-cds/BL_Python/blob/main/src/__init__.py)
+- Update the root [CHANGELOG](https://github.com/uclahs-cds/BL_Python/blob/main/CHANGELOG.md)
 - Update any versions in the appropriate package's `__init__.py` file with the appropriate semantic version bump
-- Update the [CHANGELOG](https://github.com/uclahs-cds/BL_Python/blob/main/CHANGELOG.md)
+- Update each changed package's CHANGELOG
 
-Once these changes are made (and an associated PR is merged into `main`), create a new tag:
+Once these changes are made (and an associated PR is merged into `main`), create a new tag for each changed page **and** the root package:
 
 - The tag must start with `BL_Python`.
 - The tag must end with a `-v` followed by a semantic version, e.g., `-v1.0.0`
@@ -13,6 +15,8 @@ Once these changes are made (and an associated PR is merged into `main`), create
 - The name of the package must follow `BL_Python`. and precede the version, e.g., `BL_Python.web-v1.0.0`
 - The name of the package must be the equivalent of the directory name under the `src/` directory for whichever package the tag is for
   - The package name for the root repository must be `all`
+
+`BL_Python.all` must be updated when another package changes.
 
 Existing packages can be found on @aholmes's [PyPI profile](https://pypi.org/user/aholmes/); the packages are prefixed with `BL-Python`. Once a package is published, you will find the new version in whichever project was published.
 
