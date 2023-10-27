@@ -16,7 +16,7 @@ Once these changes are made (and an associated PR is merged into `main`), create
 - The name of the package must be the equivalent of the directory name under the `src/` directory for whichever package the tag is for
   - The package name for the root repository must be `all`
 
-`BL_Python.all` must be updated when another package changes.
+`BL_Python.all` **must** be updated when another package changes.
 
 Existing packages can be found on @aholmes's [PyPI profile](https://pypi.org/user/aholmes/); the packages are prefixed with `BL-Python`. Once a package is published, you will find the new version in whichever project was published.
 
