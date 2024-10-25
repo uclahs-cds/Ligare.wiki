@@ -1,4 +1,4 @@
-This scaffolding tool exists to help people create a new `Ligare.web` (or "BLApp") application by removing the tedium of setting up the initial requirements needed to start.
+This scaffolding tool exists to help people create a new `Ligare.web` application by removing the tedium of setting up the initial requirements needed to start.
 
 This document aims to explain how the scaffolding tool works.
 
