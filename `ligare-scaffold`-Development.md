@@ -1,4 +1,4 @@
-This scaffolding tool exists to help people create a new `BL_Python.web` (or "BLApp") application by removing the tedium of setting up the initial requirements needed to start.
+This scaffolding tool exists to help people create a new `Ligare.web` (or "BLApp") application by removing the tedium of setting up the initial requirements needed to start.
 
 This document aims to explain how the scaffolding tool works.
 
@@ -32,7 +32,7 @@ Each template has access to the following configuration variables.
 | Name | Type | What it is | Example |
 | --- | --- | --- | --- |
 | **output_directory** | `str` | The root directory that rendered templates will be stored under | `foo` |
-| **application** | `Operation` | The name of the `BL_Python.web` application being scaffolded | `foo` |
+| **application** | `Operation` | The name of the `Ligare.web` application being scaffolded | `foo` |
 | **template_type** | `str` | The type of template being scaffolded - either "basic" or "openapi" | `basic` |
 | **modules** | `list[dict[str, Any]]` | A list of the dictionary form of the `ScaffoldModule` type. Contains information on modules to be scaffolded. | `[{'module_name': 'database'}]` |
 | **module** | `dict[str, Any]` | A dynamically configured set of values set from each module's `on_create` hook. | `{'database': {'connection_string': 'sqlite:///:memory:'}}` |
@@ -48,11 +48,11 @@ The scaffolder has two modes: "create" and "modify." Create will create a comple
 
 ### Base
 
-Templates under `base/` contain the essential files for a `BL_Python.web` application. This is the raw structure of such an application, and sets up the basics like:
+Templates under `base/` contain the essential files for a `Ligare.web` application. This is the raw structure of such an application, and sets up the basics like:
 
 1. Python application dependencies
 2. README and other documentation / non-code files
-3. The bare minimum to run a `BL_Python.web` application
+3. The bare minimum to run a `Ligare.web` application
 
 All rendered files under `base/` can be replaced by rendered templates under `basic/` and `openapi/`.
 
@@ -62,7 +62,7 @@ Templates under `base/` are rendered in a "glob" fashion, meaning all discovered
 
 ### Basic
 
-Templates under `basic/` are used when rendering a "basic" `BL_Python.web` application. This is the default behavior of the scaffolder, and can also be set with the `-t basic` switch.
+Templates under `basic/` are used when rendering a "basic" `Ligare.web` application. This is the default behavior of the scaffolder, and can also be set with the `-t basic` switch.
 
 A "basic" template uses auto-discovery of Flask Blueprints to create API endpoints. This can be seen in the `optional/{{application.module_name}}/endpoints/{{operation.module_name}}.py.j2` template, which makes a distinction between template types.
 
@@ -70,7 +70,7 @@ Templates are `basic/` are also globbed.
 
 ### OpenAPI
 
-Templates under `openapi/` are used when rendering an "openapi" `BL_Python.web` application. This can be done with the `-t openapi` switch.
+Templates under `openapi/` are used when rendering an "openapi" `Ligare.web` application. This can be done with the `-t openapi` switch.
 
 An "openapi" template uses an `openapi.yaml` file to define endpoints and their request and response details.
 

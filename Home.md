@@ -1,1 +1,1 @@
-Welcome to the BL_Python wiki!
+Welcome to the Ligare wiki!
