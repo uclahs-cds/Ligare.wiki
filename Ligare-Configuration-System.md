@@ -2,7 +2,14 @@
 
 # Getting Started
 
-The config system has four major components to be aware of:
+`Ligare.programming`'s configuration system lives in `Ligare.programming.config`. Its exported types are:
+
+* `AbstractConfig`
+* `TConfig`
+* `ConfigBuilder`
+* `load_config`
+
+With those exports in mind, the config system has four major components to be aware of:
 
 * `AbstractConfig` implementations
 * Pydantic integration
@@ -194,7 +201,7 @@ We have introduced a subtle bug with the above - Pydantic is intended to validat
 ```python
 from pydantic import BaseModel, ConfigDict
 
-class DatabaseConnectArgsConfig(BaseModel): ...
+class DatabaseConnectArgsConfig(BaseModel):
     # Allow properties of subclasses to populate instances of this base type.
     model_config = ConfigDict(extra="allow")
 
@@ -203,7 +210,7 @@ class PostgreSQLDatabaseConnectArgsConfig(DatabaseConnectArgsConfig):
     model_config = ConfigDict(extra="ignore")
     sslmode: str = ""
     options: str = ""
-class SQLiteDatabaseConnectArgsConfig(DatabaseConnectArgsConfig): ...
+class SQLiteDatabaseConnectArgsConfig(DatabaseConnectArgsConfig):
     # Ignore anything that isn't a property defined on this type.
     model_config = ConfigDict(extra="ignore")
 
@@ -233,7 +240,12 @@ class DatabaseConfig(BaseModel, AbstractConfig):
             self.connect_args = PostgreSQLDatabaseConnectArgsConfig(**model_data)
 
     connection_string: str = "sqlite:///:memory:"
-    connect_args: DatabaseConnectArgsConfig
+    # `None` is allowed because using `sqlite` doesn't require `connect_args`
+    # in the TOML file.
+    connect_args: DatabaseConnectArgsConfig | None = None
+
+    @override
+    def post_load(self): ...
 ```
 
 When `DatabaseConfig` is instantiated, you will see the following:
@@ -249,6 +261,32 @@ DatabaseConfig(connection_string='postgresql://', connect_args=PostgreSQLDatabas
 DatabaseConfig(connection_string='mssql+pyodbc://', connect_args=DatabaseConnectArgsConfig(sslmode='foo', options='bar'))
 ```
 
+This, on its own, will load a TOML file that looks like this.
+
+```toml
+connection_string = "postgresql://"
+[connect_args]
+sslmode = "require"
+options = "-c timezone=utc"
+```
+
+This is fine if all you need is database configuration. However, in the context of an application, we probably want many other types of configuration data. To achieve that, `DatabaseConfig` can be used as an attribute of another `AbstractConfig` subclass, like this.
+
+```python
+class Config(BaseModel, AbstractConfig):
+    database: DatabaseConfig
+```
+
+Now, we can segment database configuration information in the TOML file.
+
+```toml
+[database]
+connection_string = "postgresql://"
+[database.connect_args]
+sslmode = "require"
+options = "-c timezone=utc"
+```
+
 ## Operating on Data After Hydration
 
-All subclasses of `AbstractConfig` must implement `post_load(self) -> None`, though the method may do nothing. The use of this method allows `AbstractConfig` subclasses to execute anything necessary immediately after the type is hydrated with data from a TOML file. One such instance is found [here](https://github.com/uclahs-cds/Ligare/blob/3d21dd951b1fdbd736c7418a7c4373e88b52ff7b/src/web/Ligare/web/config.py#L166-L167), where the class updates application environment variables for Flask's internals. This way, Flask can continue using its own configuration system while Ligare's configuration system can be used elsewhere.
+All subclasses of `AbstractConfig` must implement `post_load(self) -> None`, though the method may do nothing. The use of this method allows `AbstractConfig` subclasses to execute anything necessary immediately after the type is hydrated with data from a TOML file. One such instance is found [here](https://github.com/uclahs-cds/Ligare/blob/3d21dd951b1fdbd736c7418a7c4373e88b52ff7b/src/web/Ligare/web/config.py#L165-L167), where the class updates application environment variables for Flask's internals. This way, Flask can continue using its own configuration system while Ligare's configuration system can be used elsewhere.
