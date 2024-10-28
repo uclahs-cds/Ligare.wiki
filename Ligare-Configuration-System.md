@@ -1,5 +1,3 @@
-# Ligare Configuration System
-
 `Ligare.programming` supports a "pluggable," type safe system for loading TOML files into Python objects.
 
 # Getting Started
