@@ -16,7 +16,7 @@ With those exports in mind, the config system has four major components to be aw
 * The config builder class `ConfigBuilder(Generic[TConfig])`
 * The `load_config(...)` method
 
-## `AbstractConfig` implementations and Pydantic
+## `AbstractConfig` Implementations and Pydantic
 
 The `AbstractConfig` abstract class is the base class used to refer to "pluggable" config types. All pluggable config types inherit `AbstractConfig`, and are used in `ConfigBuilder(Generic[TConfig])` to create a new type from a set of these types, hereafter referred to as `AbstractConfig` subclasses.
 
@@ -114,7 +114,7 @@ load_config(
 ) -> TConfig
 ```
 
-`load_config(...)` can be used with any Pydantic type, including the generated type from `ConfigBuilder(Generic[TConfig])`. It takes in the type and a path to a TOML file, and optionally any values that should override values contained in the TOML file.
+`load_config(...)` can be used with any Pydantic type, including the generated type from `ConfigBuilder(Generic[TConfig])`. 🖝 **This means `ConfigBuilder(Generic[TConfig])` is only needed to combine `AbstractConfig` subclasses dynamically, during runtime.** `load_config(...)` takes in an `AbstractConfig` subclass, or a generated config type, and a path to a TOML file, and optionally any values that should override values contained in the TOML file.
 
 `load_config(...)` is also responsible for calling `post_load()` on the `AbstractConfig` subclass it is given, which it does immediately after instantiating and hydrating the type.
 
