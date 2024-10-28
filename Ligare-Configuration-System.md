@@ -44,11 +44,65 @@ class LoggingConfig(BaseModel):
     log_level: str = "INFO"
 ```
 
+## Loading a TOML File as a Config Type
+
+```python
+load_config(
+    config_type: type[TConfig],
+    toml_file_path: str | Path,
+    config_overrides: AnyDict | None = None
+) -> TConfig
+```
+
+`load_config(...)` can be used with any Pydantic type, including the generated type from `ConfigBuilder(Generic[TConfig])`. 🖝 **This means `ConfigBuilder(Generic[TConfig])` is only needed to combine `AbstractConfig` subclasses dynamically, during runtime.** `load_config(...)` takes in an `AbstractConfig` subclass, or a generated config type, and a path to a TOML file, and optionally any values that should override values contained in the TOML file.
+
+`load_config(...)` is also responsible for calling `post_load()` on the `AbstractConfig` subclass it is given, which it does immediately after instantiating and hydrating the type.
+
+If we consider an example like:
+
+```python
+class Config:
+    a_value: str
+    logging: LoggingConfig = LoggingConfig()
+
+    database: DatabaseConfig
+
+    @override
+    def post_load(self) -> None:
+        return super().post_load()
+```
+
+We can expect TOML like this to hydrate the class correctly:
+
+```toml
+a_value = "abc123"
+
+[logging]
+log_level = "DEBUG"
+
+[database]
+connection_str = "sqlite:///:memory:
+```
+
+To do this, `load_config(...)` is called as such:
+
+```python
+config = load_config(Config, "/path/to/the/file.toml")
+```
+
+These values can then be accessed through the object's attributes:
+
+```python
+print(config.a_value) # abc123
+print(config.logging.log_level) # DEBUG
+print(config.database.connection_str) # sqlite:///:memory:
+```
+
 ## Using the Config Builder
 
 `ConfigBuilder(Generic[TConfig])` is a [builder class](https://en.wikipedia.org/wiki/Builder_pattern).
 
-The examples above are just Pydantic classes and they can be used as such. The true configuration system lies in how `ConfigBuilder(Generic[TConfig])` takes one or more `AbstractConfig` subclass and creates a single new type with the same type safe semantics.
+The examples above are just Pydantic classes and they can be used as such. The true configuration system lies in how `ConfigBuilder(Generic[TConfig])` takes one or more `AbstractConfig` subclass and creates a single new type with the same type safe semantics. The purpose of the builder is to create dynamic config types during runtime.
 
 There are three methods available to add `AbstractConfig` subclasses to the builder:
 
@@ -102,68 +156,6 @@ config_type = ConfigBuilder[Config]()\
 config_type = ConfigBuilder[Config]()\
     .with_configs([Config, DatabaseConfig])\
     .build()
-```
-
-## Loading a TOML File as a Config Type
-
-```python
-load_config(
-    config_type: type[TConfig],
-    toml_file_path: str | Path,
-    config_overrides: AnyDict | None = None
-) -> TConfig
-```
-
-`load_config(...)` can be used with any Pydantic type, including the generated type from `ConfigBuilder(Generic[TConfig])`. 🖝 **This means `ConfigBuilder(Generic[TConfig])` is only needed to combine `AbstractConfig` subclasses dynamically, during runtime.** `load_config(...)` takes in an `AbstractConfig` subclass, or a generated config type, and a path to a TOML file, and optionally any values that should override values contained in the TOML file.
-
-`load_config(...)` is also responsible for calling `post_load()` on the `AbstractConfig` subclass it is given, which it does immediately after instantiating and hydrating the type.
-
-If we consider an example like:
-
-```python
-config_type = ConfigBuilder[Config]()\
-    .with_configs([Config, DatabaseConfig])\
-    .build()
-```
-
-we know `config_type` is analogous, though not identical, to this class:
-
-```python
-class Config:
-    a_value: str
-    logging: LoggingConfig = LoggingConfig()
-
-    database: DatabaseConfig
-
-    @override
-    def post_load(self) -> None:
-        return super().post_load()
-```
-
-which means that we can expect TOML like this to hydrate the class correctly:
-
-```toml
-a_value = "abc123"
-
-[logging]
-log_level = "DEBUG"
-
-[database]
-connection_str = "sqlite:///:memory:
-```
-
-To do this, `load_config(...)` is called as such:
-
-```python
-config = load_config(config_type, "/path/to/the/file.toml")
-```
-
-These values can then be accessed through the object's attributes:
-
-```python
-print(config.a_value) # abc123
-print(config.logging.log_level) # DEBUG
-print(config.database.connection_str) # sqlite:///:memory:
 ```
 
 # Advanced Usage
